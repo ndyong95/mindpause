@@ -1,0 +1,40 @@
+name: MindPause Pinterest Auto Pin
+
+on:
+  schedule:
+    # Mon, Wed, Fri at 09:00 KST (00:00 UTC)
+    - cron: '0 0 * * 1,3,5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-pin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Generate next Pinterest pin & update RSS
+        run: python scripts/build_pinterest_rss.py --count 1
+
+      - name: Commit and push updated pin & RSS
+        run: |
+          git config user.name "mindpause-bot"
+          git config user.email "bot@mindpause.vercel.app"
+          git add public/pinterest scripts/pinterest_state.json pinterest-rss.xml
+          if git diff --cached --quiet; then
+            echo "No new pins to commit."
+          else
+            git commit -m "chore(pinterest): auto-publish next MindPause quote pin"
+            git push
+          fi

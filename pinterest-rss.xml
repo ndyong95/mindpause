@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>MindPause — Daily Calm &amp; Mindful Quotes</title>
+    <link>https://mindpause.vercel.app</link>
+    <atom:link href="https://mindpause.vercel.app/pinterest-rss.xml" rel="self" type="application/rss+xml" />
+    <description>1–3 minute quiet micro-wellness resets, stoic wisdom, and calm stillness at MindPause.</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 07:47:33 +0000</lastBuildDate>
+    <item>
+      <title>The Serenity Prayer — Quiet Candlelight &amp; Soft Piano Reflection</title>
+      <link>https://mindpause.vercel.app/?utm_source=pinterest&amp;utm_medium=rss&amp;utm_campaign=serenity-prayer-wisdom</link>
+      <guid isPermaLink="false">mindpause-pin-serenity-prayer-wisdom</guid>
+      <pubDate>Mon, 14 Dec 2026 07:47:33 +0000</pubDate>
+      <description>Rest in a peaceful candlelit space with gentle piano and surrender what weighs on your heart. Free 3-minute quiet pause at MindPause. #serenityprayer #peacefulmind #christianmindfulness #quiettime #grace</description>
+      <enclosure url="https://mindpause.vercel.app/public/pinterest/pin_serenity-prayer-wisdom.jpg" length="142916" type="image/jpeg" />
+      <media:content url="https://mindpause.vercel.app/public/pinterest/pin_serenity-prayer-wisdom.jpg" medium="image" type="image/jpeg" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Lao Tzu Quote for Daily Gratitude &amp; 3-Minute Morning Forest Rest</title>
+      <link>https://mindpause.vercel.app/?utm_source=pinterest&amp;utm_medium=rss&amp;utm_campaign=lao-tzu-nothing-lacking</link>
+      <guid isPermaLink="false">mindpause-pin-lao-tzu-nothing-lacking</guid>
+      <pubDate>Mon, 14 Dec 2026 03:47:33 +0000</pubDate>
+      <description>Step away from screens for three quiet minutes of morning forest birds and stillness. Free micro-pause web space at MindPause. #laotzu #taoism #morningcalm #slowliving #gratitude</description>
+      <enclosure url="https://mindpause.vercel.app/public/pinterest/pin_lao-tzu-nothing-lacking.jpg" length="148688" type="image/jpeg" />
+      <media:content url="https://mindpause.vercel.app/public/pinterest/pin_lao-tzu-nothing-lacking.jpg" medium="image" type="image/jpeg" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>You Cannot Stop the Waves — Zen Proverb &amp; Singing Bowl Meditation</title>
+      <link>https://mindpause.vercel.app/?utm_source=pinterest&amp;utm_medium=rss&amp;utm_campaign=zen-steer-your-vessel</link>
+      <guid isPermaLink="false">mindpause-pin-zen-steer-your-vessel</guid>
+      <pubDate>Sun, 13 Dec 2026 23:47:33 +0000</pubDate>
+      <description>Release tension with authentic singing bowl resonance and quiet stillness. A free 1–3 minute micro-wellness space for busy minds. #zenquotes #singingbowl #meditation #stressrelief #mindfulmoments</description>
+      <enclosure url="https://mindpause.vercel.app/public/pinterest/pin_zen-steer-your-vessel.jpg" length="188393" type="image/jpeg" />
+      <media:content url="https://mindpause.vercel.app/public/pinterest/pin_zen-steer-your-vessel.jpg" medium="image" type="image/jpeg" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Epictetus Quote on Inner Peace — Calm an Overthinking Mind in 3 Minutes</title>
+      <link>https://mindpause.vercel.app/?utm_source=pinterest&amp;utm_medium=rss&amp;utm_campaign=epictetus-judgment-peace</link>
+      <guid isPermaLink="false">mindpause-pin-epictetus-judgment-peace</guid>
+      <pubDate>Sun, 13 Dec 2026 19:47:33 +0000</pubDate>
+      <description>Pause racing thoughts with a gentle 4-second inhale, 6-second exhale tide breath guide. Free interactive mindfulness space at MindPause. #epictetus #stoicism #overthinking #breathwork #innerpeace</description>
+      <enclosure url="https://mindpause.vercel.app/public/pinterest/pin_epictetus-judgment-peace.jpg" length="95713" type="image/jpeg" />
+      <media:content url="https://mindpause.vercel.app/public/pinterest/pin_epictetus-judgment-peace.jpg" medium="image" type="image/jpeg" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>You Have Power Over Your Mind — Marcus Aurelius Stoic Quote for Anxiety Relief</title>
+      <link>https://mindpause.vercel.app/?utm_source=pinterest&amp;utm_medium=rss&amp;utm_campaign=marcus-aurelius-mind-power</link>
+      <guid isPermaLink="false">mindpause-pin-marcus-aurelius-mind-power</guid>
+      <pubDate>Sun, 13 Dec 2026 15:47:32 +0000</pubDate>
+      <description>Feeling overwhelmed by things outside your control? Take a free 3-minute quiet reset with forest sounds and guided breathing at MindPause. No login, no app install. #stoicquotes #mindfulness #anxietyrelief #dailycalm #mentalwellness</description>
+      <enclosure url="https://mindpause.vercel.app/public/pinterest/pin_marcus-aurelius-mind-power.jpg" length="196279" type="image/jpeg" />
+      <media:content url="https://mindpause.vercel.app/public/pinterest/pin_marcus-aurelius-mind-power.jpg" medium="image" type="image/jpeg" width="1000" height="1500" />
+    </item>
+  </channel>
+</rss>
