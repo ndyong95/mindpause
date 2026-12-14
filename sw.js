@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mindpause-v6-10';
+const CACHE_NAME = 'mindpause-v6-11';
 const CORE_ASSETS = [
   './',
   './index.html',

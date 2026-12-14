@@ -95,6 +95,7 @@ html, body {
   background: radial-gradient(circle at 50% 15%, var(--bg-2) 0%, var(--bg-1) 75%);
   transition: background 0.8s ease, color 0.5s ease;
   overflow-x: hidden;
+  word-break: keep-all;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -206,6 +207,8 @@ body.theme-ko-buddhism #bg-video-layer.visible {
 
 #brand-title {
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: opacity 0.2s ease;
 }
 #brand-title:hover {
@@ -224,6 +227,8 @@ body.theme-ko-buddhism #bg-video-layer.visible {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -288,6 +293,8 @@ body.theme-ko-buddhism #bg-video-layer.visible {
   padding: 0 12px;
   font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1050,8 +1057,88 @@ body.theme-ko-buddhism .theme-option.active::before {
   50% { opacity: 1; transform: scale(1.2); }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  .app-shell {
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  .top-bar {
+    gap: 6px;
+  }
+  .brand-mark {
+    gap: 6px;
+    font-size: 0.94rem;
+    letter-spacing: 0.02em;
+  }
+  .brand-space-pill {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    gap: 4px;
+  }
+  .top-controls {
+    gap: 5px;
+  }
+  .icon-btn {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.7rem;
+  }
+  .main-stage {
+    padding: 12px 0;
+  }
+  .stone-card {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .stone-stack-visual {
+    min-height: 26px;
+  }
+  .stone-label {
+    font-size: 0.74rem;
+  }
+  .serif-title {
+    font-size: 1.32rem;
+    line-height: 1.38;
+    margin-bottom: 6px;
+  }
+  .sub-caption {
+    font-size: 0.78rem;
+    margin-bottom: 16px;
+  }
   .emotion-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .emotion-btn {
+    padding: 14px 12px;
+    border-radius: 18px;
+    gap: 4px;
+  }
+  .emotion-icon-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    margin-bottom: 4px;
+  }
+  .emotion-title {
+    font-size: 0.9rem;
+  }
+  .emotion-desc {
+    font-size: 0.71rem;
+    line-height: 1.35;
+  }
+  .ghost-btn {
+    padding: 12px 14px;
+    font-size: 0.8rem;
+    border-radius: 14px;
+  }
+  .glass-card {
+    padding: 20px 16px;
+    gap: 14px;
+    border-radius: 22px;
+  }
+  .presence-footer {
+    font-size: 0.7rem;
+    padding-top: 8px;
   }
 }
