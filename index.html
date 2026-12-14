@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#091410" />
+    <title>마음쉼표 · MindPause</title>
+    <meta name="description" content="자기 통제와 선택의 프레임 기반 1~3분 마이크로 웰니스 공간 · MindPause" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./public/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./public/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="theme-ko-nature">
+    <div id="bg-parallax-stage" aria-hidden="true">
+      <div id="bg-photo-layer" aria-hidden="true"></div>
+      <video id="bg-video-layer" autoplay muted loop playsinline aria-hidden="true"></video>
+    </div>
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="brand-mark">
+          <span id="brand-title">마음쉼표</span>
+          <span id="space-badge" class="brand-space-pill">고요한 자연</span>
+        </div>
+        <div class="top-controls">
+          <button id="lang-toggle-btn" class="icon-btn" type="button" aria-label="Switch Language">KO · EN</button>
+          <button id="sound-toggle-btn" class="icon-btn" type="button" aria-label="Toggle Sound"></button>
+          <button id="settings-btn" class="icon-btn" type="button" aria-label="Change Space"></button>
+        </div>
+      </header>
+
+      <!-- Main Stage -->
+      <main class="main-stage">
+        <!-- View 1: Home (One-Touch Emotion Selection + Fast Track) -->
+        <section id="view-home" class="view-panel">
+          <div class="stone-card">
+            <div id="stone-stack-visual" class="stone-stack-visual" aria-hidden="true"></div>
+            <p id="stone-label" class="stone-label"></p>
+          </div>
+
+          <h1 id="home-prompt" class="serif-title"></h1>
+          <p id="home-hint" class="sub-caption"></p>
+
+          <div id="emotion-grid" class="emotion-grid"></div>
+
+          <button id="fast-track-btn" class="ghost-btn" type="button"></button>
+        </section>
+
+        <!-- View 2: Step 1 — Let Go (Uncontrollable Release / Healing Action) -->
+        <section id="view-action" class="view-panel hidden">
+          <div class="glass-card">
+            <div class="action-top-row">
+              <button id="action-back-btn" class="link-btn" type="button">← 홈으로</button>
+              <span id="action-title" style="font-size: 0.86rem; font-weight: 700; color: var(--accent);"></span>
+            </div>
+
+            <p id="action-guide" class="sub-caption" style="margin-bottom: 4px;"></p>
+
+            <div id="action-body" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px;"></div>
+
+            <button id="complete-action-btn" class="primary-btn" type="button"></button>
+          </div>
+        </section>
+
+        <!-- View 3: Step 2 — Choice Framing (Take Control) -->
+        <section id="view-choice" class="view-panel hidden">
+          <div class="glass-card">
+            <span id="step2-tag" class="brand-space-pill"></span>
+            <h2 id="step2-title" class="serif-title" style="margin-bottom: 4px;"></h2>
+            <p id="step2-sub" class="sub-caption" style="margin-bottom: 8px;"></p>
+            <div id="choice-list" class="choice-list"></div>
+          </div>
+        </section>
+
+        <!-- View 4: Step 3 — Completion & Stone Stack +1 -->
+        <section id="view-complete" class="view-panel hidden">
+          <div class="glass-card">
+            <span id="step3-badge" class="brand-space-pill"></span>
+            <h2 id="step3-headline" class="serif-title" style="margin-bottom: 4px;"></h2>
+            <p id="step3-chosen" style="font-size: 0.86rem; color: var(--text-muted); text-align: center;"></p>
+
+            <div class="quote-box">
+              <p id="quote-text" class="quote-text"></p>
+              <p id="quote-source" class="quote-source"></p>
+            </div>
+
+            <button id="save-card-btn" class="save-card-btn" type="button"></button>
+            <button id="return-home-btn" class="primary-btn" type="button"></button>
+            <a id="support-link" class="support-link" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+        </section>
+      </main>
+
+      <!-- Ambient Presence Footer (No Chat) -->
+      <footer class="presence-footer">
+        <span class="presence-dot"></span>
+        <span id="presence-text"></span>
+      </footer>
+    </div>
+
+    <!-- Onboarding / Settings Modal (Chameleon Space Picker) -->
+    <div id="space-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 id="modal-title" class="serif-title" style="font-size: 1.3rem;"></h2>
+        <p id="modal-sub" class="sub-caption" style="margin-bottom: 18px;"></p>
+        <div id="theme-grid" class="theme-grid"></div>
+        <p id="modal-disclaimer" class="modal-disclaimer"></p>
+      </div>
+    </div>
+
+    <!-- Crisis Safety Protocol Modal -->
+    <div id="crisis-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
+      <div class="modal-card crisis-card">
+        <h2 id="crisis-title" class="serif-title" style="color: #fecaca;"></h2>
+        <p id="crisis-body" class="sub-caption" style="color: rgba(254, 242, 242, 0.85); margin-bottom: 10px;"></p>
+        <div class="crisis-hotline-box">
+          <div id="crisis-hotline" class="crisis-number"></div>
+          <div id="crisis-note" style="font-size: 0.82rem; color: rgba(254, 242, 242, 0.75);"></div>
+        </div>
+        <a id="crisis-call-link" class="crisis-call-btn" href="tel:109" target="_blank" rel="noopener noreferrer"></a>
+        <button id="crisis-back-btn" class="ghost-btn" type="button" style="color: #fecaca; border-color: rgba(248,113,113,0.4);"></button>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
