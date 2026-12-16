@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mindpause-v6-11';
+const CACHE_NAME = 'mindpause-v6-12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -38,8 +38,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Bypass Range requests and streaming audio/video for iOS Safari compatibility
-  if (request.headers.has('range') || /\.(mp3|ogg|wav|m4a|mp4|webm)$/i.test(url.pathname)) {
+  // Bypass Vercel Analytics, Range requests, and streaming audio/video
+  if (
+    url.pathname.startsWith('/_vercel/') ||
+    request.headers.has('range') ||
+    /\.(mp3|ogg|wav|m4a|mp4|webm)$/i.test(url.pathname)
+  ) {
     return;
   }
 
