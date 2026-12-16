@@ -145,6 +145,72 @@ PIN_CATALOG = [
     },
 ]
 
+# Extra 48 public-domain quotes auto-expanded to reach 60 daily pins (2 full months)
+_EXTRA_QUOTES = [
+    ("marcus-inner-citadel", "en/bg_stoic.jpg", "STOIC STRENGTH · 3 MIN", "The happiness of your life depends upon the quality of your thoughts.", "Marcus Aurelius", (134, 239, 172)),
+    ("epictetus-control-freedom", "bg_mood_anxious.jpg", "BREATH & CLARITY", "Freedom is the only worthy goal in life. It is won by disregarding things that lie beyond our control.", "Epictetus", (186, 220, 240)),
+    ("seneca-begin-at-once", "bg_mood_rest.jpg", "MORNING STILLNESS", "Begin at once to live, and count each separate day as a separate life.", "Seneca", (232, 224, 185)),
+    ("lao-tzu-nature-hurry", "ko/bg_buddhism_rest.jpg", "SLOW LIVING · ZEN", "Nature does not hurry, yet everything is accomplished.", "Lao Tzu", (214, 200, 180)),
+    ("psalm-46-10-be-still", "en/bg_christian_rest.jpg", "QUIET GRACE · 3 MIN", "Be still, and know that I am God.", "Psalm 46:10 (WEB)", (251, 191, 36)),
+    ("thoreau-quiet-desperation", "bg_mood_heavy.jpg", "SOFT RAIN · REFLECTION", "Go confidently in the direction of your dreams. Live the life you have imagined.", "Henry David Thoreau", (235, 200, 155)),
+    ("marcus-waste-no-more", "en/bg_stoic.jpg", "STOIC FOCUS · RESET", "Waste no more time arguing about what a good person should be. Be one.", "Marcus Aurelius", (134, 239, 172)),
+    ("zen-chop-wood-water", "en/bg_zen.jpg", "ZEN SANCTUARY · CALM", "Before enlightenment, chop wood, carry water. After enlightenment, chop wood, carry water.", "Zen Proverb", (214, 200, 180)),
+    ("matthew-6-34-tomorrow", "en/bg_christian.jpg", "CANDLELIT PEACE", "Therefore do not be anxious for tomorrow, for tomorrow will be anxious for itself.", "Matthew 6:34 (WEB)", (251, 191, 36)),
+    ("seneca-true-happiness", "bg_mood_rest.jpg", "PRESENT MOMENT · 3 MIN", "True happiness is to enjoy the present, without anxious dependence upon the future.", "Seneca", (232, 224, 185)),
+    ("emerson-peace-within", "bg_mood_anxious.jpg", "INNER STILLNESS", "Nothing can bring you peace but yourself.", "Ralph Waldo Emerson", (186, 220, 240)),
+    ("dhammapada-peace-comes", "ko/bg_buddhism_anxious.jpg", "MOUNTAIN MIST · CALM", "Peace comes from within. Do not seek it without.", "Dhammapada", (212, 185, 145)),
+    ("epictetus-two-ears", "en/bg_stoic.jpg", "QUIET LISTENING", "We have two ears and one mouth so that we can listen twice as much as we speak.", "Epictetus", (134, 239, 172)),
+    ("augustine-restless-heart", "ko/bg_catholic_rest.jpg", "SILENT RETREAT", "Patience is the companion of wisdom.", "St. Augustine", (245, 201, 123)),
+    ("lao-tzu-journey-step", "ko/bg_buddhism_heavy.jpg", "ONE SMALL CHOICE", "A journey of a thousand miles begins with a single step.", "Lao Tzu", (214, 200, 180)),
+    ("marcus-look-within", "bg_mood_angry.jpg", "RELEASE & RESET", "Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.", "Marcus Aurelius", (251, 146, 60)),
+    ("philippians-4-6-anxious", "en/bg_christian_angry.jpg", "SURRENDER · PEACE", "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known.", "Philippians 4:6 (WEB)", (246, 201, 122)),
+    ("seneca-difficulties-mind", "en/bg_stoic.jpg", "RESILIENCE · 3 MIN", "Difficulties strengthen the mind, as labor does the body.", "Seneca", (134, 239, 172)),
+    ("zen-obstacle-is-path", "en/bg_zen.jpg", "ZEN CLARITY", "The obstacle is the path.", "Zen Proverb", (214, 200, 180)),
+    ("thoreau-simplify", "bg_mood_rest.jpg", "FOREST STILLNESS", "Our life is frittered away by detail. Simplify, simplify.", "Henry David Thoreau", (232, 224, 185)),
+    ("marcus-dwell-beauty", "bg_mood_heavy.jpg", "WARM REFLECTION", "Dwell on the beauty of life. Watch the stars, and see yourself running with them.", "Marcus Aurelius", (235, 200, 155)),
+    ("epictetus-not-what-happens", "bg_mood_angry.jpg", "CHOICE FRAMING", "It is not what happens to you, but how you react to it that matters.", "Epictetus", (251, 146, 60)),
+    ("proverbs-4-23-guard-heart", "en/bg_christian_heavy.jpg", "DAWN CHAPEL · REST", "Keep your heart with all diligence, for out of it is the wellspring of life.", "Proverbs 4:23 (WEB)", (251, 191, 36)),
+    ("lao-tzu-silence-strength", "ko/bg_buddhism_rest.jpg", "SILENCE · 3 MIN", "Silence is a source of great strength.", "Lao Tzu", (212, 185, 145)),
+    ("seneca-luck-preparation", "en/bg_stoic.jpg", "CALM FOCUS", "He who is brave is free.", "Seneca", (134, 239, 172)),
+    ("teresa-small-things", "ko/bg_catholic_heavy.jpg", "CATHEDRAL LIGHT", "Do not imagine that it is necessary to do great things; do small things with great peace.", "St. Teresa of Avila", (245, 201, 123)),
+    ("marcus-soul-dyed", "bg_mood_anxious.jpg", "TIDE BREATH · CALM", "The soul becomes dyed with the color of its thoughts.", "Marcus Aurelius", (186, 220, 240)),
+    ("zen-sit-quietly", "ko/bg_buddhism_angry.jpg", "MINDFUL STILLNESS", "Sitting quietly, doing nothing, spring comes, and the grass grows by itself.", "Zen Proverb", (214, 200, 180)),
+    ("emerson-write-on-heart", "bg_mood_rest.jpg", "DAILY RESET", "Write it on your heart that every day is the best day in the year.", "Ralph Waldo Emerson", (232, 224, 185)),
+    ("psalm-23-2-still-waters", "en/bg_christian_anxious.jpg", "STILL WATERS · BREATH", "He leads me beside still waters. He restores my soul.", "Psalm 23:2-3 (WEB)", (246, 201, 122)),
+    ("epictetus-wealth-content", "en/bg_stoic.jpg", "STOIC GRATITUDE", "Wealth consists not in having great possessions, but in having few wants.", "Epictetus", (134, 239, 172)),
+    ("seneca-anger-remedy", "bg_mood_angry.jpg", "RELEASE ANGER", "The greatest remedy for anger is delay.", "Seneca", (251, 146, 60)),
+    ("lao-tzu-soft-overcomes", "bg_mood_anxious.jpg", "GENTLE STRENGTH", "Nothing in the world is softer than water, yet nothing is better at overcoming the hard and strong.", "Lao Tzu", (186, 220, 240)),
+    ("marcus-accept-things", "en/bg_zen.jpg", "ACCEPTANCE · 3 MIN", "Accept the things to which fate binds you, and love the people with whom fate brings you together.", "Marcus Aurelius", (214, 200, 180)),
+    ("francis-start-necessary", "ko/bg_catholic_angry.jpg", "ONE SMALL STEP", "Start by doing what is necessary; then do what is possible; and suddenly you are doing the impossible.", "St. Francis of Assisi", (245, 201, 123)),
+    ("thoreau-live-season", "bg_mood_heavy.jpg", "COZY STILLNESS", "Live in each season as it passes; breathe the air, drink the drink, taste the fruit.", "Henry David Thoreau", (235, 200, 155)),
+    ("dhammapada-drop-by-drop", "ko/bg_buddhism_heavy.jpg", "STEADY HABIT", "Drop by drop is the water pot filled. Likewise, the wise person gathers calm little by little.", "Dhammapada", (212, 185, 145)),
+    ("seneca-time-treasure", "bg_mood_rest.jpg", "PROTECT YOUR PEACE", "It is not that we have a short time to live, but that we waste a lot of it.", "Seneca", (232, 224, 185)),
+    ("matthew-11-28-rest", "en/bg_christian.jpg", "QUIET REST · GRACE", "Come to me, all you who labor and are heavily burdened, and I will give you rest.", "Matthew 11:28 (WEB)", (251, 191, 36)),
+    ("marcus-morning-privilege", "en/bg_stoic.jpg", "MORNING RESET", "When you arise in the morning, think of what a precious privilege it is to be alive — to breathe, to think, to enjoy.", "Marcus Aurelius", (134, 239, 172)),
+    ("epictetus-first-say", "bg_mood_anxious.jpg", "SELF-CONTROL", "First say to yourself what you would be; and then do what you have to do.", "Epictetus", (186, 220, 240)),
+    ("lao-tzu-knowing-others", "en/bg_zen.jpg", "SELF-MASTERY", "Knowing others is intelligence; knowing yourself is true wisdom.", "Lao Tzu", (214, 200, 180)),
+    ("emerson-adopt-pace", "bg_mood_rest.jpg", "NATURE PACE · 3 MIN", "Adopt the pace of nature: her secret is patience.", "Ralph Waldo Emerson", (232, 224, 185)),
+    ("seneca-peace-mind", "ko/bg_catholic_anxious.jpg", "QUIET CLOISTER", "A quiet mind is the truest wealth a person can possess.", "Seneca", (245, 201, 123)),
+    ("psalm-118-24-this-day", "en/bg_christian_rest.jpg", "MORNING GRACE", "This is the day that the Lord has made. We will rejoice and be glad in it.", "Psalm 118:24 (WEB)", (251, 191, 36)),
+    ("marcus-tranquility", "bg_mood_heavy.jpg", "INNER CALM", "Nowhere can a person find a quieter or more untroubled retreat than in their own soul.", "Marcus Aurelius", (235, 200, 155)),
+    ("zen-breathe-present", "ko/bg_buddhism_anxious.jpg", "BREATHE NOW", "When walking, walk. When resting, rest. Above all, do not wobble.", "Zen Proverb", (212, 185, 145)),
+    ("epictetus-calm-mind", "en/bg_stoic.jpg", "3-MIN MINDPAUSE", "No person is free who is not master of themselves.", "Epictetus", (134, 239, 172)),
+]
+
+for _slug, _bg, _tag, _quote, _src, _acc in _EXTRA_QUOTES:
+    PIN_CATALOG.append(
+        {
+            "slug": _slug,
+            "bg": _bg,
+            "tag": _tag,
+            "quote": _quote,
+            "source": _src,
+            "accent": _acc,
+            "title": f"{_src} Quote on Calm & Mindfulness — 3-Minute Reset at MindPause",
+            "desc": f"\"{_quote}\" — {_src}. Take a free 1–3 minute quiet reset with calming nature sounds and breathwork at MindPause. No login required. #mindfulness #dailycalm #stoicquotes #innerpeace #mentalwellness",
+        }
+    )
+
 
 def load_font(size: int, serif: bool = True, bold: bool = False):
     candidates = []

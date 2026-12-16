@@ -2,8 +2,8 @@ name: MindPause Pinterest Auto Pin
 
 on:
   schedule:
-    # Mon, Wed, Fri at 08:23 KST (Sun, Tue, Thu 23:23 UTC — avoids 00:00 UTC peak drops)
-    - cron: '23 23 * * 0,2,4'
+    # Daily at 08:23 KST (23:23 UTC — avoids 00:00 UTC peak drops)
+    - cron: '23 23 * * *'
   workflow_dispatch:
 
 permissions:
