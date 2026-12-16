@@ -1,0 +1,47 @@
+name: MindPause Auto-Publish Instagram Reel (10x/Month)
+
+on:
+  schedule:
+    # Exactly 10 runs/month at 20:17 KST (11:17 UTC) — evening rest prime time
+    - cron: '17 11 2,5,8,11,14,17,20,23,26,29 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-reel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Korean fonts, ffmpeg and Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk ffmpeg
+          pip install pillow requests
+
+      - name: Generate & Publish Korean Healing Reel to Instagram
+        env:
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          UPLOAD_POST_USER: default
+        run: python scripts/build_instagram_reel.py
+
+      - name: Commit updated reel rotation state
+        run: |
+          git config user.name "mindpause-bot"
+          git config user.email "bot@mindpause.vercel.app"
+          git add scripts/ig_reel_state.json
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "chore(instagram): published next MindPause Korean Reel"
+            git pull --rebase origin main
+            git push origin main
+          fi
