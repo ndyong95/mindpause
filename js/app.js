@@ -16,6 +16,9 @@ const state = {
   themeId: null,
   stones: loadStones(),
   activeTimers: [],
+  entryTimers: [],
+  isEntering: false,
+  pendingEntryTheme: null,
   wakeLock: null,
   bgRequestToken: 0,
   lastChoice: '',
@@ -61,6 +64,7 @@ const els = {
   quoteSource: document.getElementById('quote-source'),
   saveCardBtn: document.getElementById('save-card-btn'),
   returnHomeBtn: document.getElementById('return-home-btn'),
+  exploreSpaceBtn: document.getElementById('explore-space-btn'),
   supportLink: document.getElementById('support-link'),
 
   presenceText: document.getElementById('presence-text'),
@@ -70,6 +74,11 @@ const els = {
   modalSub: document.getElementById('modal-sub'),
   themeGrid: document.getElementById('theme-grid'),
   modalDisclaimer: document.getElementById('modal-disclaimer'),
+
+  entryTransition: document.getElementById('entry-transition'),
+  entrySpaceName: document.getElementById('entry-space-name'),
+  entryLine: document.getElementById('entry-line'),
+  entrySkipHint: document.getElementById('entry-skip-hint'),
 
   crisisModal: document.getElementById('crisis-modal'),
   crisisTitle: document.getElementById('crisis-title'),
@@ -290,35 +299,161 @@ function renderHome() {
   });
 }
 
-function openSpaceModal(isFirstRun = false) {
+function clearEntryTimers() {
+  for (const id of state.entryTimers) {
+    clearTimeout(id);
+  }
+  state.entryTimers = [];
+}
+
+function applyEnteredTheme(theme) {
+  state.themeId = theme.id;
+  saveThemeForLang(state.lang, theme.id);
+  applyChameleonTheme();
+  showView(els.viewHome);
+}
+
+function finishEntryTransition(immediate = false) {
+  clearEntryTimers();
+  if (state.pendingEntryTheme) {
+    const pending = state.pendingEntryTheme;
+    state.pendingEntryTheme = null;
+    applyEnteredTheme(pending);
+  }
+  parallax.cancelEntryZoom();
+
+  if (!els.entryTransition) {
+    state.isEntering = false;
+    return;
+  }
+
+  if (immediate || els.entryTransition.classList.contains('hidden')) {
+    els.entryTransition.classList.remove('is-active', 'is-leaving');
+    els.entryTransition.classList.add('hidden');
+    state.isEntering = false;
+    return;
+  }
+
+  els.entryTransition.classList.remove('is-active');
+  els.entryTransition.classList.add('is-leaving');
+  const t = setTimeout(() => {
+    els.entryTransition.classList.remove('is-leaving');
+    els.entryTransition.classList.add('hidden');
+    state.isEntering = false;
+  }, 200);
+  state.entryTimers.push(t);
+}
+
+function enterSpaceWithTransition(theme) {
+  // Keep iOS Safari audio & gyroscope permission strictly inside synchronous tap gesture
+  parallax.requestMotionPermission();
+  soundEngine.init();
+  soundEngine.startAmbient(state.lang, theme.assetKey, theme.ambientType);
+
+  els.spaceModal.classList.add('hidden');
+  clearEntryTimers();
+  state.isEntering = true;
+  state.pendingEntryTheme = theme;
+
   const dict = getDict();
-  els.modalTitle.textContent = isFirstRun ? dict.onboardingTitle : dict.settingsTitle;
+  const reducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!els.entryTransition || reducedMotion) {
+    state.pendingEntryTheme = null;
+    applyEnteredTheme(theme);
+    if (els.entryTransition) {
+      els.entrySpaceName.textContent = theme.name;
+      els.entryLine.textContent = theme.entryLine || theme.sub;
+      els.entrySkipHint.textContent = dict.skipEntryHint;
+      els.entryTransition.classList.remove('hidden', 'is-leaving');
+      requestAnimationFrame(() => els.entryTransition.classList.add('is-active'));
+      const t1 = setTimeout(() => finishEntryTransition(false), 500);
+      state.entryTimers.push(t1);
+    } else {
+      state.isEntering = false;
+    }
+    return;
+  }
+
+  els.entrySpaceName.textContent = theme.name;
+  els.entryLine.textContent = theme.entryLine || theme.sub;
+  els.entrySkipHint.textContent = dict.skipEntryHint;
+
+  // Restart CSS ring animation cleanly
+  const ring = els.entryTransition.querySelector('.entry-ring');
+  if (ring) {
+    ring.style.animation = 'none';
+    void ring.offsetWidth;
+    ring.style.animation = '';
+  }
+
+  els.entryTransition.classList.remove('hidden', 'is-leaving', 'is-active');
+  requestAnimationFrame(() => {
+    els.entryTransition.classList.add('is-active');
+  });
+  parallax.triggerEntryZoom(1650);
+
+  // Swap background & colors smoothly once overlay covers the screen
+  const tSwap = setTimeout(() => {
+    if (state.pendingEntryTheme) {
+      const target = state.pendingEntryTheme;
+      state.pendingEntryTheme = null;
+      applyEnteredTheme(target);
+    }
+  }, 300);
+
+  const tFade = setTimeout(() => {
+    els.entryTransition.classList.remove('is-active');
+    els.entryTransition.classList.add('is-leaving');
+  }, 1350);
+
+  const tDone = setTimeout(() => {
+    els.entryTransition.classList.remove('is-leaving');
+    els.entryTransition.classList.add('hidden');
+    state.isEntering = false;
+    clearEntryTimers();
+  }, 1750);
+
+  state.entryTimers.push(tSwap, tFade, tDone);
+}
+
+function openSpaceModal(isFirstRun = false, { fromComplete = false } = {}) {
+  const dict = getDict();
+  els.modalTitle.textContent = fromComplete
+    ? dict.exploreModalTitle
+    : isFirstRun
+      ? dict.onboardingTitle
+      : dict.settingsTitle;
   els.modalSub.textContent = dict.onboardingSub;
   if (els.modalDisclaimer) els.modalDisclaimer.textContent = dict.disclaimer;
   els.themeGrid.innerHTML = '';
 
   Object.values(dict.themes).forEach((th) => {
+    const isCurrent = state.themeId === th.id;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `theme-option ${state.themeId === th.id ? 'active' : ''}`;
+    btn.className = `theme-option ${isCurrent ? 'active' : ''}`;
     btn.style.setProperty('--space-bg', `url("./public/assets/${state.lang}/bg_${th.assetKey}.jpg")`);
     btn.innerHTML = `
-      <span class="theme-icon-badge">${renderIcon(th.iconKey, 22)}</span>
-      <div>
-        <div class="theme-option-name">${th.name}</div>
-        <div class="theme-option-sub">${th.sub}</div>
-      </div>
+      <span class="theme-option-main">
+        <span class="theme-icon-badge">${renderIcon(th.iconKey, 22)}</span>
+        <span>
+          <span class="theme-option-name" style="display:block;">${th.name}</span>
+          <span class="theme-option-sub" style="display:block;">${th.sub}</span>
+        </span>
+      </span>
+      <span class="theme-option-tail">
+        ${isCurrent ? `<span class="theme-current-pill">${dict.currentSpaceTag}</span>` : ''}
+        <span class="theme-arrow" aria-hidden="true">→</span>
+      </span>
     `;
     btn.addEventListener('click', () => {
-      state.themeId = th.id;
-      saveThemeForLang(state.lang, th.id);
-      els.spaceModal.classList.add('hidden');
-      parallax.requestMotionPermission();
-      soundEngine.init();
-      applyChameleonTheme();
-      // Start or smoothly 1.5s crossfade into the chosen space's ambient BGM
-      soundEngine.startAmbient(state.lang, th.assetKey, th.ambientType);
-      showView(els.viewHome);
+      if (isCurrent && !isFirstRun && !fromComplete) {
+        els.spaceModal.classList.add('hidden');
+        return;
+      }
+      enterSpaceWithTransition(th);
     });
     els.themeGrid.appendChild(btn);
   });
@@ -665,6 +800,9 @@ function openStep3Complete(chosenAction) {
   els.quoteSource.textContent = `— ${quote.source}`;
   els.saveCardBtn.innerHTML = `${renderIcon('download', 17)}<span>${dict.saveChoiceCard}</span>`;
   els.returnHomeBtn.textContent = dict.step3Return;
+  if (els.exploreSpaceBtn) {
+    els.exploreSpaceBtn.textContent = dict.exploreOtherSpace;
+  }
   if (els.supportLink) {
     if (dict.supportUrl) {
       els.supportLink.textContent = dict.supportText;
@@ -818,6 +956,7 @@ function downloadChoiceCardPng() {
 
 // Event Bindings
 els.langToggle.addEventListener('click', () => {
+  finishEntryTransition(true);
   soundEngine.stopAmbient();
   state.lang = state.lang === 'ko' ? 'en' : 'ko';
   try {
@@ -840,6 +979,7 @@ els.soundToggle.addEventListener('click', () => {
 els.settingsBtn.addEventListener('click', () => openSpaceModal(false));
 
 els.brandTitle.addEventListener('click', () => {
+  finishEntryTransition(true);
   soundEngine.stopAmbient();
   showView(els.viewHome);
   renderStoneStack();
@@ -860,9 +1000,28 @@ els.completeActionBtn.addEventListener('click', () => openStep2Choice());
 els.saveCardBtn.addEventListener('click', () => downloadChoiceCardPng());
 
 els.returnHomeBtn.addEventListener('click', () => {
+  finishEntryTransition(true);
   soundEngine.stopAmbient();
   showView(els.viewHome);
   renderStoneStack();
+});
+
+if (els.exploreSpaceBtn) {
+  els.exploreSpaceBtn.addEventListener('click', () => {
+    openSpaceModal(false, { fromComplete: true });
+  });
+}
+
+if (els.entryTransition) {
+  els.entryTransition.addEventListener('click', () => {
+    if (state.isEntering) finishEntryTransition(false);
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.isEntering) {
+    finishEntryTransition(false);
+  }
 });
 
 els.crisisBackBtn.addEventListener('click', () => {

@@ -106,7 +106,7 @@ html, body {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1.08);
+  transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(var(--bg-scale, 1.08));
   will-change: transform;
 }
 
@@ -162,6 +162,9 @@ body.theme-ko-buddhism #bg-video-layer.visible {
   #bg-parallax-stage,
   #ambient-canvas {
     transform: none !important;
+  }
+  .entry-ring {
+    animation: none !important;
   }
 }
 
@@ -868,6 +871,22 @@ body.theme-ko-buddhism .burn-textarea {
   transform: scale(0.98);
 }
 
+.explore-space-btn {
+  padding: 12px 16px;
+  font-size: 0.84rem;
+  border-style: solid;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+.explore-space-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
 .support-link {
   margin-top: 4px;
   font-size: 0.78rem;
@@ -902,11 +921,13 @@ body.theme-ko-buddhism .burn-textarea {
 .modal-card {
   width: 100%;
   max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   background: var(--bg-2);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 28px;
-  padding: 28px 22px;
+  padding: 26px 20px;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
 }
 
@@ -920,17 +941,19 @@ body.theme-ko-buddhism .burn-textarea {
   position: relative;
   overflow: hidden;
   width: 100%;
+  min-height: 76px;
   text-align: left;
   padding: 15px 16px;
-  border-radius: 18px;
+  border-radius: 20px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 14px;
-  transition: all 0.22s ease;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 .theme-option::before {
   content: '';
@@ -939,8 +962,8 @@ body.theme-ko-buddhism .burn-textarea {
   background-image: var(--space-bg, none);
   background-size: cover;
   background-position: center;
-  opacity: 0.24;
-  transition: opacity 0.3s ease, transform 0.5s ease;
+  opacity: 0.34;
+  transition: opacity 0.35s ease, transform 0.55s ease;
   pointer-events: none;
   z-index: 0;
 }
@@ -948,35 +971,71 @@ body.theme-ko-buddhism .burn-textarea {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--bg-2) 15%, transparent 115%);
-  opacity: 0.85;
+  background: linear-gradient(90deg, var(--bg-2) 14%, transparent 118%);
+  opacity: 0.82;
   pointer-events: none;
   z-index: 0;
 }
 body.theme-ko-buddhism .theme-option::before {
-  opacity: 0.2;
+  opacity: 0.26;
 }
 body.theme-ko-buddhism .theme-option::after {
-  background: linear-gradient(90deg, rgba(231, 223, 208, 0.94) 18%, rgba(231, 223, 208, 0.55) 100%);
+  background: linear-gradient(90deg, rgba(231, 223, 208, 0.92) 18%, rgba(231, 223, 208, 0.5) 100%);
   opacity: 1;
 }
 .theme-option > * {
   position: relative;
   z-index: 1;
 }
+.theme-option-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.theme-option-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.theme-current-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  white-space: nowrap;
+}
+.theme-arrow {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  transition: transform 0.22s ease, color 0.22s ease;
+}
 .theme-option:hover,
 .theme-option.active {
   border-color: var(--accent);
   background: var(--surface-hover);
 }
+.theme-option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+.theme-option:hover .theme-arrow,
+.theme-option.active .theme-arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
 .theme-option:hover::before,
 .theme-option.active::before {
-  opacity: 0.42;
-  transform: scale(1.04);
+  opacity: 0.54;
+  transform: scale(1.06);
 }
 body.theme-ko-buddhism .theme-option:hover::before,
 body.theme-ko-buddhism .theme-option.active::before {
-  opacity: 0.32;
+  opacity: 0.42;
 }
 .theme-option-icon {
   font-size: 1.5rem;
@@ -997,6 +1056,82 @@ body.theme-ko-buddhism .theme-option.active::before {
   color: var(--text-muted);
   opacity: 0.78;
   text-align: center;
+}
+
+/* First-person Space Entry Transition Overlay */
+.entry-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(8, 14, 14, 0.78);
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--bg-2) 70%, transparent) 0%,
+    color-mix(in srgb, var(--bg-1) 94%, transparent) 100%
+  );
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.34s ease;
+  user-select: none;
+}
+.entry-transition.is-active {
+  opacity: 1;
+}
+.entry-transition.is-leaving {
+  opacity: 0;
+  transition-duration: 0.4s;
+}
+
+.entry-ring {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: entryBreathRing 1.65s ease-out forwards;
+}
+
+@keyframes entryBreathRing {
+  0% { transform: scale(0.75); opacity: 0.52; }
+  70% { transform: scale(2.15); opacity: 0.18; }
+  100% { transform: scale(2.45); opacity: 0; }
+}
+
+.entry-space-name {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 5vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.entry-line {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 3.2vw, 1.12rem);
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 340px;
+}
+
+.entry-skip-hint {
+  position: fixed;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  opacity: 0.72;
+  letter-spacing: 0.03em;
 }
 
 /* Crisis Safety Modal */

@@ -96,6 +96,7 @@
 
             <button id="save-card-btn" class="save-card-btn" type="button"></button>
             <button id="return-home-btn" class="primary-btn" type="button"></button>
+            <button id="explore-space-btn" class="ghost-btn explore-space-btn" type="button"></button>
             <a id="support-link" class="support-link" target="_blank" rel="noopener noreferrer"></a>
           </div>
         </section>
@@ -130,6 +131,14 @@
         <a id="crisis-call-link" class="crisis-call-btn" href="tel:109" target="_blank" rel="noopener noreferrer"></a>
         <button id="crisis-back-btn" class="ghost-btn" type="button" style="color: #fecaca; border-color: rgba(248,113,113,0.4);"></button>
       </div>
+    </div>
+
+    <!-- First-person Space Entry Transition Overlay -->
+    <div id="entry-transition" class="entry-transition hidden" role="status" aria-live="polite">
+      <div class="entry-ring" aria-hidden="true"></div>
+      <p id="entry-space-name" class="entry-space-name"></p>
+      <p id="entry-line" class="entry-line"></p>
+      <span id="entry-skip-hint" class="entry-skip-hint"></span>
     </div>
 
     <script type="module" src="./js/app.js"></script>
