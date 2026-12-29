@@ -24,7 +24,7 @@ export const ASSET_MANIFEST = {
   spaceMoodImages: {
     ko: {
       buddhism: {
-        angry: './public/assets/ko/bg_buddhism_angry.jpg',
+        angry: './public/assets/ko/bg_buddhism_angry.jpg?v=2',
         heavy: './public/assets/ko/bg_buddhism_heavy.jpg',
         anxious: './public/assets/ko/bg_buddhism_anxious.jpg',
         rest: './public/assets/ko/bg_buddhism_rest.jpg',

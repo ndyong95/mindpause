@@ -169,6 +169,7 @@ async function releaseWakeLock() {
 }
 
 function showView(target) {
+  document.body.classList.remove('scenic-fullview');
   clearActionTimers();
   if (target !== els.viewAction) {
     releaseWakeLock();
@@ -518,16 +519,19 @@ function startEmotionAction(emotionId) {
   }
   els.actionBackBtn.textContent = `← ${dict.backHome}`;
   els.completeActionBtn.textContent = dict.completeAction;
+  els.completeActionBtn.classList.remove('hidden');
+  els.actionTitle.classList.remove('is-clickable-pill');
+  els.actionTitle.removeAttribute('role');
+  els.actionTitle.removeAttribute('tabindex');
+  els.actionTitle.onclick = null;
+  const actionCard = els.viewAction.querySelector('.glass-card');
+  if (actionCard) actionCard.classList.remove('is-scenic-mode');
+  state.onActionPrimary = null;
   els.actionBody.innerHTML = '';
 
   if (emotionId === 'angry') {
     els.actionTitle.textContent = theme.angryTitle;
-    els.actionGuide.textContent = theme.angryGuide;
-    if (theme.angryMode === 'moktak' || theme.angryMode === 'singingbowl') {
-      renderResonanceAction(theme);
-    } else {
-      renderBurnAction(dict, theme);
-    }
+    renderAngryFlow(dict, theme);
     return;
   }
 
@@ -559,56 +563,33 @@ function startEmotionAction(emotionId) {
   renderTimerAction(dict);
 }
 
-function renderBurnAction(dict, theme) {
-  const textarea = document.createElement('textarea');
-  textarea.className = 'burn-textarea';
-  textarea.placeholder = dict.burnPlaceholder;
-
-  const status = document.createElement('p');
-  status.className = 'burn-status';
-
-  const burnBtn = document.createElement('button');
-  burnBtn.type = 'button';
-  burnBtn.className = 'ghost-btn';
-  burnBtn.style.borderStyle = 'solid';
-  burnBtn.style.borderColor = 'var(--accent)';
-  burnBtn.style.color = 'var(--accent)';
-  burnBtn.style.display = 'inline-flex';
-  burnBtn.style.alignItems = 'center';
-  burnBtn.style.justifyContent = 'center';
-  burnBtn.style.gap = '8px';
-  burnBtn.innerHTML = `${renderIcon('flame', 17)}<span>${theme.angryBtn}</span>`;
-
-  burnBtn.addEventListener('click', () => {
-    const val = textarea.value.trim();
-    if (!val) {
-      textarea.focus();
-      return;
-    }
-    if (hasCrisisKeyword(val)) {
-      showCrisisModal();
-      return;
-    }
-    soundEngine.playFireRelease(state.lang);
-    if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
-    ambientCanvas.triggerBurnBurst(state.themeId === 'nature' || state.themeId === 'stoic' ? '#fb923c' : '#fde68a');
-    textarea.classList.add('dissolving');
-    burnBtn.disabled = true;
-
-    const t = setTimeout(() => {
-      textarea.value = '';
-      textarea.classList.remove('dissolving');
-      burnBtn.disabled = false;
-      status.textContent = theme.angryDoneMsg;
-    }, 950);
-    state.activeTimers.push(t);
-  });
-
-  els.actionBody.append(textarea, burnBtn, status);
+function playAngryTapSound(theme) {
+  const kind = theme.tapSound || theme.angryMode;
+  if (kind === 'singingbowl') {
+    soundEngine.playSingingBowl(state.lang);
+  } else if (kind === 'chime') {
+    soundEngine.playChime(state.lang, 0.44);
+  } else {
+    soundEngine.playMoktak(state.lang);
+  }
 }
 
-function renderResonanceAction(theme) {
-  let count = 0;
+function renderAngryFlow(dict, theme) {
+  const isTempleStyle = theme.assetKey === 'buddhism' || theme.assetKey === 'zen';
+  const isCandleStyle = theme.assetKey === 'christian' || theme.assetKey === 'catholic';
+  const step2Guide = isTempleStyle
+    ? dict.angryStep2TempleGuide
+    : isCandleStyle
+      ? dict.angryStep2CandleGuide
+      : dict.angryStep2FireGuide;
+
+  const actionCard = els.viewAction.querySelector('.glass-card');
+  let tapCount = 0;
+
+  // Stage 1: Tapping (release heat at your own pace) -> '다음'
+  const tapPane = document.createElement('div');
+  tapPane.className = 'angry-phase-pane';
+
   const stage = document.createElement('div');
   stage.className = 'resonance-stage';
 
@@ -618,16 +599,12 @@ function renderResonanceAction(theme) {
   orb.innerHTML = `<span>${theme.tapLabel}</span><span id="tap-cnt" style="font-size:1.35rem;color:var(--accent);">0</span>`;
 
   orb.addEventListener('click', () => {
-    count += 1;
+    tapCount += 1;
     const cntEl = orb.querySelector('#tap-cnt');
-    if (cntEl) cntEl.textContent = String(count);
+    if (cntEl) cntEl.textContent = String(tapCount);
 
-    if (theme.angryMode === 'singingbowl') {
-      soundEngine.playSingingBowl(state.lang);
-    } else {
-      soundEngine.playMoktak(state.lang);
-    }
-    if (navigator.vibrate) navigator.vibrate(40);
+    playAngryTapSound(theme);
+    if (navigator.vibrate) navigator.vibrate(35);
     triggerTapBounce(orb);
 
     const ring = document.createElement('div');
@@ -637,7 +614,138 @@ function renderResonanceAction(theme) {
   });
 
   stage.appendChild(orb);
-  els.actionBody.appendChild(stage);
+  tapPane.append(stage);
+
+  // Stage 2: Unobstructed real background gazing (불멍 / 촛불멍 / 산사멍) -> '마음 비우기'
+  const gazePane = document.createElement('div');
+  gazePane.className = 'angry-phase-pane hidden';
+
+  const spacer = document.createElement('div');
+  spacer.className = 'scenic-spacer';
+  spacer.setAttribute('aria-hidden', 'true');
+  gazePane.append(spacer);
+
+  // Stage 3: Write & release card (마음 소각장) -> single primary burn button -> Step 2
+  const writePane = document.createElement('div');
+  writePane.className = 'angry-phase-pane hidden';
+
+  const textarea = document.createElement('textarea');
+  textarea.className = 'burn-textarea';
+  textarea.placeholder = dict.burnPlaceholder;
+
+  const status = document.createElement('p');
+  status.className = 'burn-status';
+
+  const burnBtn = document.createElement('button');
+  burnBtn.type = 'button';
+  burnBtn.className = 'primary-btn';
+  burnBtn.style.display = 'inline-flex';
+  burnBtn.style.alignItems = 'center';
+  burnBtn.style.justifyContent = 'center';
+  burnBtn.style.gap = '8px';
+  burnBtn.innerHTML = `${renderIcon('flame', 18)}<span>${theme.angryBtn}</span>`;
+
+  const backToGazeBtn = document.createElement('button');
+  backToGazeBtn.type = 'button';
+  backToGazeBtn.className = 'link-btn angry-switch-btn';
+  backToGazeBtn.textContent = dict.angryBackToGaze;
+
+  const step2BtnLabel = isTempleStyle
+    ? dict.angryNextToWrite || '마음 소각장'
+    : theme.angryTitle || dict.angryNextToWrite || '마음 소각장';
+
+  const setTopTitleAction = (enabled) => {
+    if (enabled) {
+      els.actionTitle.textContent = `${step2BtnLabel} →`;
+      els.actionTitle.classList.add('is-clickable-pill');
+      els.actionTitle.setAttribute('role', 'button');
+      els.actionTitle.setAttribute('tabindex', '0');
+      els.actionTitle.onclick = () => openStage3Write();
+      els.actionTitle.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openStage3Write();
+        }
+      };
+    } else {
+      els.actionTitle.textContent = theme.angryTitle;
+      els.actionTitle.classList.remove('is-clickable-pill');
+      els.actionTitle.removeAttribute('role');
+      els.actionTitle.removeAttribute('tabindex');
+      els.actionTitle.onclick = null;
+      els.actionTitle.onkeydown = null;
+    }
+  };
+
+  const openStage1Tap = () => {
+    tapPane.classList.remove('hidden');
+    gazePane.classList.add('hidden');
+    writePane.classList.add('hidden');
+    document.body.classList.remove('scenic-fullview');
+    if (actionCard) actionCard.classList.add('is-scenic-mode');
+    setTopTitleAction(false);
+    els.actionGuide.textContent = dict.angryStep1Guide || '';
+    els.completeActionBtn.textContent = dict.angryStep1Next || '마음 비우기';
+    els.completeActionBtn.classList.remove('hidden');
+    state.onActionPrimary = openStage2Gaze;
+  };
+
+  const openStage2Gaze = () => {
+    tapPane.classList.add('hidden');
+    gazePane.classList.remove('hidden');
+    writePane.classList.add('hidden');
+    document.body.classList.add('scenic-fullview');
+    if (actionCard) actionCard.classList.add('is-scenic-mode');
+    // Hide bottom bar so the entire campfire/candlelight/temple vista shines; use top-right pill button
+    els.actionGuide.textContent = step2Guide || '';
+    els.completeActionBtn.classList.add('hidden');
+    state.onActionPrimary = null;
+    setTopTitleAction(true);
+  };
+
+  const openStage3Write = () => {
+    tapPane.classList.add('hidden');
+    gazePane.classList.add('hidden');
+    writePane.classList.remove('hidden');
+    document.body.classList.remove('scenic-fullview');
+    if (actionCard) actionCard.classList.remove('is-scenic-mode');
+    setTopTitleAction(false);
+    els.actionGuide.textContent = theme.angryGuide;
+    els.completeActionBtn.classList.add('hidden');
+    state.onActionPrimary = null;
+  };
+
+  backToGazeBtn.addEventListener('click', () => openStage2Gaze());
+
+  burnBtn.addEventListener('click', () => {
+    const val = textarea.value.trim();
+    if (val && hasCrisisKeyword(val)) {
+      showCrisisModal();
+      return;
+    }
+    soundEngine.playFireRelease(state.lang);
+    if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+    ambientCanvas.triggerBurnBurst(
+      state.themeId === 'nature' || state.themeId === 'stoic' ? '#fb923c' : '#fde68a'
+    );
+    textarea.classList.add('dissolving');
+    burnBtn.disabled = true;
+
+    const t1 = setTimeout(() => {
+      textarea.value = '';
+      status.textContent = theme.angryDoneMsg;
+    }, 850);
+    const t2 = setTimeout(() => {
+      openStep2Choice();
+    }, 1650);
+    state.activeTimers.push(t1, t2);
+  });
+
+  writePane.append(textarea, burnBtn, status, backToGazeBtn);
+  els.actionBody.append(tapPane, gazePane, writePane);
+
+  // Start at Stage 1 (Tap) -> Stage 2 (Background only) -> Stage 3 (Write & Burn)
+  openStage1Tap();
 }
 
 function renderWarmAction(theme) {
@@ -995,7 +1103,13 @@ els.actionBackBtn.addEventListener('click', () => {
   renderStoneStack();
 });
 
-els.completeActionBtn.addEventListener('click', () => openStep2Choice());
+els.completeActionBtn.addEventListener('click', () => {
+  if (typeof state.onActionPrimary === 'function') {
+    state.onActionPrimary();
+    return;
+  }
+  openStep2Choice();
+});
 
 els.saveCardBtn.addEventListener('click', () => downloadChoiceCardPng());
 

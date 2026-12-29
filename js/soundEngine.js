@@ -10,6 +10,8 @@ import { ASSET_MANIFEST } from './assetManifest.js';
 const BGM_VOLUME = 0.25;
 const SFX_VOLUME = 0.65;
 const CROSSFADE_MS = 1500;
+const LOOP_OVERLAP_SEC = 3.2;
+const FADE_TICK_MS = 30;
 const SFX_POOL_SIZE = 6;
 
 // Space x Mood specific ambient BGM mapping (100% real MP3s, distinct per mood)
@@ -59,8 +61,12 @@ class MindPauseSoundEngine {
     this.isMuted = false;
     this.ambientNodes = [];
     this.bgmAudio = null;
+    this.activeBgmDecks = new Set();
+    this.bgmLoopWatchdog = null;
+    this.bgmSessionId = 0;
     this.currentBgmUrl = null;
     this.currentBgmTargetVol = BGM_VOLUME;
+    this.currentBgmStartAt = 0;
     this.activeFades = new Map();
     this.currentAmbient = null;
     this.sfxPools = new Map();
@@ -86,12 +92,27 @@ class MindPauseSoundEngine {
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.72, this.ctx.currentTime, 0.08);
     }
-    if (this.bgmAudio) {
-      this._clearFade(this.bgmAudio);
-      this.bgmAudio.muted = this.isMuted;
-      this.bgmAudio.volume = this.isMuted ? 0 : this.currentBgmTargetVol;
+    for (const deck of this.activeBgmDecks) {
+      this._clearFade(deck);
+      deck.muted = this.isMuted;
+      if (deck === this.bgmAudio) {
+        try {
+          deck.volume = this.isMuted ? 0 : this.currentBgmTargetVol;
+        } catch {}
+      } else {
+        try {
+          deck.volume = 0;
+        } catch {}
+      }
     }
     return this.isMuted;
+  }
+
+  _clearLoopWatchdog() {
+    if (this.bgmLoopWatchdog) {
+      clearInterval(this.bgmLoopWatchdog);
+      this.bgmLoopWatchdog = null;
+    }
   }
 
   _clearFade(audio) {
@@ -104,7 +125,7 @@ class MindPauseSoundEngine {
 
   _fadeAudio(audio, fromVol, toVol, durationMs, onDone) {
     this._clearFade(audio);
-    const steps = Math.max(1, Math.round(durationMs / 50));
+    const steps = Math.max(1, Math.round(durationMs / FADE_TICK_MS));
     let step = 0;
     audio.muted = this.isMuted;
     try {
@@ -125,7 +146,7 @@ class MindPauseSoundEngine {
         this.activeFades.delete(audio);
         if (typeof onDone === 'function') onDone();
       }
-    }, 50);
+    }, FADE_TICK_MS);
 
     this.activeFades.set(audio, timer);
   }
@@ -140,32 +161,125 @@ class MindPauseSoundEngine {
     this.ambientNodes = [];
   }
 
+  _disposeDeck(audio) {
+    if (!audio) return;
+    this._clearFade(audio);
+    this.activeBgmDecks.delete(audio);
+    try {
+      audio.loop = false;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    } catch {}
+  }
+
   _fadeOutAndDisposeBgm(audio, fadeMs) {
     if (!audio) return;
     const startVol = this.isMuted ? 0 : audio.volume;
     if (startVol <= 0.002 || fadeMs <= 0) {
-      this._clearFade(audio);
-      try {
-        audio.pause();
-        audio.src = '';
-      } catch {}
+      this._disposeDeck(audio);
       return;
     }
     this._fadeAudio(audio, startVol, 0, fadeMs, () => {
-      try {
-        audio.pause();
-        audio.src = '';
-      } catch {}
+      this._disposeDeck(audio);
     });
   }
 
-  stopAmbient(fadeMs = 600) {
-    this._stopSynthNodes();
-    if (this.bgmAudio) {
-      const oldAudio = this.bgmAudio;
-      this.bgmAudio = null;
-      this._fadeOutAndDisposeBgm(oldAudio, fadeMs);
+  _fadeOutAllActiveDecks(fadeMs) {
+    this._clearLoopWatchdog();
+    const decks = Array.from(this.activeBgmDecks);
+    this.bgmAudio = null;
+    for (const deck of decks) {
+      this._fadeOutAndDisposeBgm(deck, fadeMs);
     }
+  }
+
+  _attachSeamlessLoop(audio, sessionId, url, targetVol, startAt) {
+    let handoffStarted = false;
+
+    const checkAndHandoff = () => {
+      if (handoffStarted || sessionId !== this.bgmSessionId || this.bgmAudio !== audio) return;
+      const dur = audio.duration;
+      if (!Number.isFinite(dur) || dur <= 1.2) return;
+
+      const playable = Math.max(0.8, dur - startAt);
+      const overlapSec = Math.min(LOOP_OVERLAP_SEC, Math.max(0.7, playable * 0.28));
+      const remaining = dur - audio.currentTime;
+
+      if (remaining <= overlapSec) {
+        handoffStarted = true;
+        audio.removeEventListener('timeupdate', checkAndHandoff);
+        this._clearLoopWatchdog();
+
+        const overlapMs = Math.max(600, Math.round(Math.min(overlapSec, Math.max(0.6, remaining)) * 1000));
+        const nextAudio = new Audio(url);
+        nextAudio.loop = false;
+        nextAudio.preload = 'auto';
+        nextAudio.muted = this.isMuted;
+        try {
+          nextAudio.volume = 0;
+        } catch {}
+
+        this.activeBgmDecks.add(nextAudio);
+        this.bgmAudio = nextAudio;
+
+        if (startAt > 0) {
+          nextAudio.addEventListener(
+            'loadedmetadata',
+            () => {
+              try {
+                if (nextAudio.duration && startAt < nextAudio.duration - 1) {
+                  nextAudio.currentTime = startAt;
+                }
+              } catch {}
+            },
+            { once: true }
+          );
+        }
+
+        const p = nextAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (sessionId !== this.bgmSessionId) {
+              this._disposeDeck(nextAudio);
+              return;
+            }
+            if (startAt > 0 && nextAudio.currentTime < startAt - 0.25) {
+              try {
+                nextAudio.currentTime = startAt;
+              } catch {}
+            }
+            this._fadeAudio(nextAudio, 0, targetVol, overlapMs);
+            this._fadeOutAndDisposeBgm(audio, overlapMs);
+            this._attachSeamlessLoop(nextAudio, sessionId, url, targetVol, startAt);
+          }).catch(() => {
+            // Fallback to native loop if mobile browser blocks background deck creation
+            this._disposeDeck(nextAudio);
+            if (sessionId === this.bgmSessionId) {
+              this.bgmAudio = audio;
+              audio.loop = true;
+              try {
+                audio.volume = this.isMuted ? 0 : targetVol;
+              } catch {}
+            }
+          });
+        } else {
+          this._fadeAudio(nextAudio, 0, targetVol, overlapMs);
+          this._fadeOutAndDisposeBgm(audio, overlapMs);
+          this._attachSeamlessLoop(nextAudio, sessionId, url, targetVol, startAt);
+        }
+      }
+    };
+
+    audio.addEventListener('timeupdate', checkAndHandoff);
+    this._clearLoopWatchdog();
+    this.bgmLoopWatchdog = setInterval(checkAndHandoff, 250);
+  }
+
+  stopAmbient(fadeMs = 600) {
+    this.bgmSessionId += 1;
+    this._stopSynthNodes();
+    this._fadeOutAllActiveDecks(fadeMs);
     this.currentBgmUrl = null;
     this.currentAmbient = null;
   }
@@ -242,14 +356,11 @@ class MindPauseSoundEngine {
     const chosen = moodCfg || spaceCfg || null;
 
     if (chosen && chosen.synth) {
+      this.bgmSessionId += 1;
       this.currentAmbient = signature;
-      const prevBgm = this.bgmAudio;
-      this.bgmAudio = null;
       this.currentBgmUrl = null;
       this._stopSynthNodes();
-      if (prevBgm) {
-        this._fadeOutAndDisposeBgm(prevBgm, CROSSFADE_MS);
-      }
+      this._fadeOutAllActiveDecks(CROSSFADE_MS);
       this._startSynthAmbient(chosen.synth);
       return;
     }
@@ -269,28 +380,27 @@ class MindPauseSoundEngine {
       return;
     }
 
+    const sessionId = ++this.bgmSessionId;
     this.currentAmbient = signature;
 
-    // Crossfade out previous BGM over 1.5s
-    const prevBgm = this.bgmAudio;
-    this.bgmAudio = null;
+    // Crossfade out previous BGM decks over 1.5s
     this.currentBgmUrl = null;
     this._stopSynthNodes();
-    if (prevBgm) {
-      this._fadeOutAndDisposeBgm(prevBgm, CROSSFADE_MS);
-    }
+    this._fadeOutAllActiveDecks(CROSSFADE_MS);
 
     if (chosenUrl) {
       const audio = new Audio(chosenUrl);
-      audio.loop = true;
+      audio.loop = false;
       audio.preload = 'auto';
       audio.muted = this.isMuted;
       try {
         audio.volume = 0;
       } catch {}
+      this.activeBgmDecks.add(audio);
       this.bgmAudio = audio;
       this.currentBgmUrl = chosenUrl;
       this.currentBgmTargetVol = targetVol;
+      this.currentBgmStartAt = startAt;
 
       if (startAt > 0) {
         audio.addEventListener(
@@ -310,16 +420,21 @@ class MindPauseSoundEngine {
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise
           .then(() => {
-            if (this.bgmAudio !== audio) return;
+            if (sessionId !== this.bgmSessionId || this.bgmAudio !== audio) {
+              this._disposeDeck(audio);
+              return;
+            }
             if (startAt > 0 && audio.currentTime < startAt - 0.2) {
               try {
                 audio.currentTime = startAt;
               } catch {}
             }
             this._fadeAudio(audio, 0, targetVol, fadeInMs);
+            this._attachSeamlessLoop(audio, sessionId, chosenUrl, targetVol, startAt);
           })
           .catch(() => {
-            if (this.bgmAudio === audio) {
+            this._disposeDeck(audio);
+            if (sessionId === this.bgmSessionId && this.bgmAudio === audio) {
               this.bgmAudio = null;
               this.currentBgmUrl = null;
               this._startSynthAmbient(fallbackType);
@@ -327,6 +442,7 @@ class MindPauseSoundEngine {
           });
       } else {
         this._fadeAudio(audio, 0, targetVol, fadeInMs);
+        this._attachSeamlessLoop(audio, sessionId, chosenUrl, targetVol, startAt);
       }
       return;
     }
